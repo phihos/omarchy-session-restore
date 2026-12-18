@@ -172,7 +172,9 @@ def cmdline_for(pid):
     return argv or None
 
 
-WEBAPP_CLASS_RE = re.compile(r"^chrome-(.+)-Default$")
+# Chromium-based browsers name a web app's window "<prefix>-<host>__<path>-Default".
+# Chrome and Chromium use "chrome", Brave uses "brave".
+WEBAPP_CLASS_RE = re.compile(r"^(?:chrome|brave)-(.+)-Default$")
 
 # A browser's own windows: the browser restores its tabs itself, so relaunch it
 # once rather than trying to reconstruct each window.
@@ -269,9 +271,12 @@ def webapp_launchers():
 
 
 def webapp_url(cls, launchers):
-    if cls in launchers:
-        return launchers[cls]
     host_path = WEBAPP_CLASS_RE.match(cls).group(1)
+    # Launchers are keyed by the class Chrome would give the app; the same app
+    # in another Chromium browser differs only in the prefix.
+    key = f"chrome-{host_path}-Default"
+    if key in launchers:
+        return launchers[key]
     host, _, path = host_path.partition("__")
     url = "https://" + host
     if path:

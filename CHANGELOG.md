@@ -7,6 +7,14 @@ disagree.
 
 ## [Unreleased]
 
+### Fixed
+
+- Web apps running in Brave came back as plain Brave windows. Brave names a
+  web app's window `brave-<host>__<path>-Default` rather than `chrome-…`, so
+  the class did not match and the window fell through to the shared browser
+  process's command line. Brave's prefix is now recognised, and the launcher
+  lookup ignores which Chromium browser the app runs in.
+
 ## [0.1.1] - 2026-09-08
 
 Fixes for the restore's closing steps, found while checking whether apps in

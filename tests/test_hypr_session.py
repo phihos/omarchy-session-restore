@@ -180,6 +180,26 @@ def test_resolve_keys_a_web_app_on_its_class_not_its_pid(session):
     assert command == ["omarchy-launch-webapp", "https://app.slack.com/client"]
 
 
+def test_resolve_keys_a_brave_web_app_on_its_class_not_its_pid(session):
+    """Brave names its web app windows brave-<host>__<path>-Default."""
+    client = {"class": "brave-web.whatsapp.com__-Default", "pid": 4242}
+    key, command = session.resolve(client, {})
+    assert key == "class:brave-web.whatsapp.com__-Default"
+    assert command == ["omarchy-launch-webapp", "https://web.whatsapp.com"]
+
+
+def test_resolve_uses_the_launcher_url_for_a_brave_web_app(session):
+    launchers = {session.class_for_url("https://example.com/my_app"): "https://example.com/my_app"}
+    key, command = session.resolve({"class": "brave-example.com__my_app-Default", "pid": 1},
+                                   launchers)
+    assert command == ["omarchy-launch-webapp", "https://example.com/my_app"]
+
+
+def test_resolve_leaves_the_brave_browser_window_to_the_browser(session):
+    key, command = session.resolve({"class": "brave-browser", "pid": 99}, {})
+    assert command == ["omarchy-launch-browser"]
+
+
 def test_resolve_uses_the_launcher_url_for_a_web_app(session):
     cls = "chrome-example.com__my_app-Default"
     key, command = session.resolve({"class": cls, "pid": 1},
